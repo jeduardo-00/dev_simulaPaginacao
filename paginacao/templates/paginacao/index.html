@@ -1,0 +1,65 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+Simulador de Paginação
+</title>
+
+<link rel="stylesheet"
+href="{% static 'paginacao/css/style.css' %}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        Simulador de Paginação
+    </h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="campo">
+
+            {{ form.memoria_logica.label_tag }}
+            {{ form.memoria_logica }}
+
+        </div>
+
+        <div class="campo">
+
+            {{ form.memoria_fisica.label_tag }}
+            {{ form.memoria_fisica }}
+
+        </div>
+
+        <div class="campo">
+
+            {{ form.tamanho_pagina.label_tag }}
+            {{ form.tamanho_pagina }}
+
+        </div>
+
+        <button type="submit">
+
+            <a>Continuar</a>
+
+        </button>
+
+    </form>
+
+</div>
+
+<script src="{% static 'paginacao/js/app.js' %}">
+</script>
+
+</body>
+</html>
