@@ -1,65 +1,47 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-
-<meta charset="UTF-8">
-
-<title>
-Simulador de Paginação
-</title>
-
-<link rel="stylesheet"
-href="{% static 'paginacao/css/style.css' %}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuração - Simulador de Paginação</title>
+    <link rel="stylesheet" href="{% static 'paginacao/css/style.css' %}">
 </head>
+<body style="display: flex; align-items: center; justify-content: center; background: #eef2ff;">
 
-<body>
+<div class="card" style="width: 100%; max-width: 500px; padding: 40px;">
 
-<div class="container">
-
-    <h1>
-        Simulador de Paginação
-    </h1>
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="font-size: 2rem; color: var(--text-main); margin-bottom: 10px;">Simulador de Paginação</h1>
+        <p style="color: var(--text-muted);">Defina os parâmetros da memória</p>
+    </div>
 
     <form method="POST">
-
         {% csrf_token %}
 
-        <div class="campo">
-
+        <div class="form-group">
             {{ form.memoria_logica.label_tag }}
             {{ form.memoria_logica }}
-
         </div>
 
-        <div class="campo">
-
+        <div class="form-group">
             {{ form.memoria_fisica.label_tag }}
             {{ form.memoria_fisica }}
-
         </div>
 
-        <div class="campo">
-
+        <div class="form-group">
             {{ form.tamanho_pagina.label_tag }}
             {{ form.tamanho_pagina }}
-
         </div>
 
-        <button type="submit">
-
-            <a>Continuar</a>
-
+        <button type="submit" class="btn" style="margin-top: 20px;">
+            Inicializar Sistema
         </button>
-
     </form>
 
 </div>
 
-<script src="{% static 'paginacao/js/app.js' %}">
-</script>
+<script src="{% static 'paginacao/js/app.js' %}"></script>
 
 </body>
 </html>

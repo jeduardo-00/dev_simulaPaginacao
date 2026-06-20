@@ -1,14 +1,11 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Simulador de Paginação</title>
-
+    <title>Simulador de Paginação - Dashboard</title>
     <link rel="stylesheet" href="{% static 'paginacao/css/style.css' %}">
 </head>
 
@@ -16,240 +13,131 @@
 
 <div class="container">
 
-    <div class="page-title">
-        <h1>Simulador de Paginação</h1>
+    <a href="{% url 'index' %}" class="btn-back">
+        ← Voltar para a Configuração
+    </a>
 
-        <p>
-            Simulação do gerenciamento de memória utilizando paginação
-        </p>
+    <div class="page-title">
+        <h1>Dashboard de Paginação</h1>
+        <p>Monitoramento e tradução de endereços em tempo real</p>
     </div>
 
-    <!-- RESUMO -->
     <div class="grid">
-
         <div class="card">
-
-            <h2>Resumo da Simulação</h2>
-
+            <h2>⚙️ Configurações do Sistema</h2>
             <ul class="info-list">
-
-                <li>
-                    <span>Memória Lógica</span>
-                    <strong>{{ memoria_logica }} KB</strong>
-                </li>
-
-                <li>
-                    <span>Memória Física</span>
-                    <strong>{{ memoria_fisica }} KB</strong>
-                </li>
-
-                <li>
-                    <span>Tamanho da Página</span>
-                    <strong>{{ tamanho_pagina }} KB</strong>
-                </li>
-
-                <li>
-                    <span>Quantidade de Páginas</span>
-                    <strong>{{ quantidade_paginas }}</strong>
-                </li>
-
-                <li>
-                    <span>Quantidade de Quadros</span>
-                    <strong>{{ quantidade_quadros }}</strong>
-                </li>
-
-                <li>
-                    <span>Bits para Página</span>
-                    <strong>{{ bits_pagina }}</strong>
-                </li>
-
-                <li>
-                    <span>Bits para Offset</span>
-                    <strong>{{ bits_offset }}</strong>
-                </li>
-
+                <li><span>Memória Lógica</span> <strong>{{ memoria_logica }} KB</strong></li>
+                <li><span>Memória Física</span> <strong>{{ memoria_fisica }} KB</strong></li>
+                <li><span>Tamanho da Página</span> <strong>{{ tamanho_pagina }} KB</strong></li>
+                <li><span>Páginas Lógicas</span> <strong>{{ quantidade_paginas }}</strong></li>
+                <li><span>Quadros Físicos</span> <strong>{{ quantidade_quadros }}</strong></li>
+                <li><span>Bits (Página / Offset)</span> <strong>{{ bits_pagina }} / {{ bits_offset }}</strong></li>
             </ul>
-
         </div>
 
-        <!-- BITS DAS PÁGINAS -->
         <div class="card">
+            <h2>🧠 Mapa Visual da Memória</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px;">
+                Passe o mouse sobre uma Página Lógica para ver onde ela está mapeada na Memória Física.
+            </p>
+            <div class="memory-viewer">
+                <div class="memory-column">
+                    <h3>Virtual (Lógica)</h3>
+                    <div id="logical-memory-container" class="memory-blocks"></div>
+                </div>
+                <div class="memory-column">
+                    <h3>Real (Física)</h3>
+                    <div id="physical-memory-container" class="memory-blocks"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-            <h2>Representação Binária das Páginas</h2>
+    <div class="grid" style="margin-top: 24px;">
+        <div class="card">
+            <h2>Tabela de Mapeamento</h2>
+            <table id="tabela-mapeamento">
+                <thead>
+                    <tr>
+                        <th>Página (Lógica)</th>
+                        <th>Quadro (Física)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pagina, quadro in tabela_paginas.items %}
+                    <tr>
+                        <td data-pagina="{{ pagina }}">Página {{ pagina }}</td>
+                        <td data-quadro="{{ quadro }}">Quadro {{ quadro }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
+        <div class="card">
+            <h2>Tabela de Registradores (Binário)</h2>
             <table>
-
                 <thead>
                     <tr>
                         <th>Página</th>
-                        <th>Bits</th>
+                        <th>Representação Binária</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     {% for pagina, bits in paginas_binario.items %}
-
                     <tr>
-                        <td>P{{ pagina }}</td>
-
-                        <td>
-                            <span class="badge">
-                                {{ bits }}
-                            </span>
-                        </td>
+                        <td>Página {{ pagina }}</td>
+                        <td><span class="badge">{{ bits }}</span></td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
 
-    <!-- MAPEAMENTO -->
-    <div class="card" style="margin-top:25px;">
-
-        <h2>Mapeamento Página → Quadro</h2>
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Página</th>
-                    <th>Quadro</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for pagina, quadro in tabela_paginas.items %}
-
-                <tr>
-                    <td>P{{ pagina }}</td>
-
-                    <td>
-                        Q{{ quadro }}
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <!-- TRADUÇÃO -->
-    <div class="card" style="margin-top:25px;">
-
-        <h2>Traduzir Endereço Lógico</h2>
-
-        <form method="POST">
-
+    <div class="card" style="margin-top: 24px; max-width: 800px; margin-left: auto; margin-right: auto;">
+        <h2 style="justify-content: center;">Tradutor de Endereço (MMU)</h2>
+        <form method="POST" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
             {% csrf_token %}
-
-            <div class="form-group">
-
-                <label>
-                    Número da Página
-                </label>
-
-                <input
-                    type="number"
-                    name="pagina"
-                    min="0"
-                    max="{{ quantidade_paginas|add:'-1' }}"
-                    required>
-
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label>Número da Página</label>
+                <input type="number" name="pagina" min="0" max="{{ quantidade_paginas|add:'-1' }}" required placeholder="Ex: 0">
             </div>
-
-            <div class="form-group">
-
-                <label>
-                    Offset (Deslocamento)
-                </label>
-
-                <input
-                    type="number"
-                    name="offset"
-                    min="0"
-                    required>
-
+            <div class="form-group" style="flex: 1; margin-bottom: 0;">
+                <label>Offset (Deslocamento)</label>
+                <input type="number" name="offset" min="0" required placeholder="Ex: 1024">
             </div>
-
-            <button
-                type="submit"
-                class="btn">
-
-                Traduzir Endereço
-
-            </button>
-
+            <div style="flex: 1;">
+                <button type="submit" class="btn">Traduzir</button>
+            </div>
         </form>
 
+        {% if traducao %}
+        <div id="secao-resultado" style="margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px;">
+            <h3>Resultado da Tradução</h3>
+            <div class="resultado">
+                <p><strong>Página Origem:</strong> P{{ traducao.pagina }}</p>
+                <p><strong>Quadro Destino:</strong> Q{{ traducao.quadro }}</p>
+                <p><strong>Offset Aplicado:</strong> {{ traducao.offset }}</p>
+            </div>
+            
+            <p style="text-align: center; font-weight: 500;">Endereço Lógico</p>
+            <div class="binary">{{ traducao.endereco_logico }}</div>
+            <div class="arrow">↓</div>
+            <p style="text-align: center; font-weight: 500;">Endereço Físico</p>
+            <div class="binary" style="color: #60a5fa;">{{ traducao.endereco_fisico }}</div>
+        </div>
+        {% endif %}
     </div>
-
-    <!-- RESULTADO -->
-    {% if traducao %}
-
-    <div class="card" style="margin-top:25px;">
-
-        <h2>Resultado da Tradução</h2>
-
-        <div class="resultado">
-
-            <p>
-                <strong>Página:</strong>
-                P{{ traducao.pagina }}
-            </p>
-
-            <p>
-                <strong>Quadro:</strong>
-                Q{{ traducao.quadro }}
-            </p>
-
-            <p>
-                <strong>Offset:</strong>
-                {{ traducao.offset }}
-            </p>
-
-        </div>
-
-        <div class="arrow">
-            ↓
-        </div>
-
-        <h3>
-            Endereço Lógico
-        </h3>
-
-        <div class="binary">
-            {{ traducao.endereco_logico }}
-        </div>
-
-        <div class="arrow">
-            ↓
-        </div>
-
-        <h3>
-            Endereço Físico
-        </h3>
-
-        <div class="binary">
-            {{ traducao.endereco_fisico }}
-        </div>
-
-    </div>
-
-    {% endif %}
 
 </div>
 
+<script>
+    const sysConfig = {
+        qtdPaginas: parseInt("{{ quantidade_paginas }}") || 0,
+        qtdQuadros: parseInt("{{ quantidade_quadros }}") || 0
+    };
+</script>
 <script src="{% static 'paginacao/js/simulacao.js' %}"></script>
 
 </body>
